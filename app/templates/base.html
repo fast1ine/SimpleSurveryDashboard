@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}설문 분석 콘솔{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css?v={{ static_v }}">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">설문 분석 콘솔</div>
+    <nav class="nav">
+      <a class="nav-item{% if nav == 'survey' %} is-active{% endif %}" href="/admin/survey">설문 분석</a>
+    </nav>
+  </aside>
+  <main class="main">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

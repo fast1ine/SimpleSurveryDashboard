@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}설문 분석 — 설문 분석 콘솔{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1 class="page-title">설문 분석</h1>
+    <p class="page-sub">csv_input 폴더의 설문 CSV를 Pandas로 집계해요 — 파일을 넣고 새로고침하면 반영돼요</p>
+  </div>
+</header>
+
+{% if report.empty %}
+<section class="card">
+  <div class="empty-state">
+    <p class="empty-title">아직 CSV 파일이 없어요</p>
+    <p class="empty-sub">csv_input 폴더에 설문 CSV를 넣으면 여기에 집계가 나타나요.</p>
+  </div>
+</section>
+{% else %}
+
+<div class="kpi-grid">
+  <div class="card kpi-card">
+    <span class="field-label">총 응답</span>
+    <p class="stat-num">{{ report.total }}<span class="stat-unit">건</span></p>
+  </div>
+  <div class="card kpi-card">
+    <span class="field-label">참여 학교</span>
+    <p class="stat-num">{{ report.school_count }}<span class="stat-unit">곳</span></p>
+  </div>
+  <div class="card kpi-card">
+    <span class="field-label">최다 득표 남자 배우</span>
+    <p class="stat-num">{{ report.top_actor }}</p>
+  </div>
+  <div class="card kpi-card">
+    <span class="field-label">최다 득표 캐릭터</span>
+    <p class="stat-num">{{ report.top_char }}</p>
+  </div>
+</div>
+
+<section class="card">
+  <h2 class="card-title">학교별 응답 수 (상위 10)</h2>
+  <div class="chart-rows">
+    {% set school_max = report.school_rows[0].count %}
+    {% for r in report.school_rows %}
+    <div class="chart-row" title="{{ r.label }} — {{ r.count }}건">
+      <span class="chart-row-label">{{ r.label }}</span>
+      <div class="chart-row-track">
+        <div class="chart-row-bar{% if loop.first %} is-accent{% endif %}"
+             style="width: {{ (r.count / school_max * 100) | round(1) }}%"></div>
+      </div>
+      <span class="chart-row-value">{{ r.count }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="field-hint">Series.value_counts()로 집계했어요. 파란 막대가 1위.</p>
+</section>
+
+{% for chart in report.rankings %}
+<section class="card">
+  <h2 class="card-title">{{ chart.title }} (상위 8)</h2>
+  <div class="chart-rows">
+    {% set rank_max = chart.rows[0].count %}
+    {% for r in chart.rows %}
+    <div class="chart-row" title="{{ r.label }} — {{ r.count }}표">
+      <span class="chart-row-label">{{ r.label }}</span>
+      <div class="chart-row-track">
+        <div class="chart-row-bar{% if loop.first %} is-accent{% endif %}"
+             style="width: {{ (r.count / rank_max * 100) | round(1) }}%"></div>
+      </div>
+      <span class="chart-row-value">{{ r.count }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+<section class="card">
+  <h2 class="card-title">읽은 CSV 파일</h2>
+  <ul class="source-list">
+    {% for f in report.files %}
+    <li><span>{{ f.name }}</span><span class="badge">{{ f.rows }}행</span></li>
+    {% endfor %}
+  </ul>
+  <p class="field-hint">여러 파일은 pd.concat으로 하나의 DataFrame으로 결합돼요.</p>
+</section>
+{% endif %}
+{% endblock %}

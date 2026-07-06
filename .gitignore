@@ -1,0 +1,5 @@
+venv/
+run/
+logs/
+__pycache__/
+csv_input/*.csv
